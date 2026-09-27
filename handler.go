@@ -16,6 +16,8 @@ type BaseResponse struct {
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	Data    any    `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
 	Hint    string `protobuf:"bytes,4,opt,name=hint,proto3" json:"hint,omitempty"`
+	// Env 运行环境标识（prod/canary/dev），由服务端拼响应时注入，客户端只读展示
+	Env string `protobuf:"bytes,5,opt,name=env,proto3" json:"env,omitempty"`
 }
 
 type HandlerFunc func(ctx *Ctx) error
