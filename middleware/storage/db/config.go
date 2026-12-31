@@ -82,6 +82,12 @@ type Config struct {
 	MaxIdleConns int `yaml:"max_idle_conns,omitempty" json:"max_idle_conns,omitempty" env:"DATABASE_MAX_IDLE_CONNS"` // 最大空闲连接数，-1 表示不限制
 	MaxOpenConns int `yaml:"max_open_conns,omitempty" json:"max_open_conns,omitempty" env:"DATABASE_MAX_OPEN_CONNS"` // 最大连接数，-1 表示不限制
 
+	// PrepareStmt enables GORM's prepared statement cache. Nil keeps it enabled.
+	PrepareStmt *bool `yaml:"prepare_stmt,omitempty" json:"prepare_stmt,omitempty" env:"DATABASE_PREPARE_STMT"`
+
+	// PrepareStmtMaxSize limits cached statements when enabled. Non-positive values use GORM's default.
+	PrepareStmtMaxSize int `yaml:"prepare_stmt_max_size,omitempty" json:"prepare_stmt_max_size,omitempty" env:"DATABASE_PREPARE_STMT_MAX_SIZE"`
+
 	// ConnMaxLifetime is the maximum connection lifetime.
 	// Default: 1 hour (avoid long-lived connection issues)
 	ConnMaxLifetime time.Duration `yaml:"conn_max_lifetime,omitempty" json:"conn_max_lifetime,omitempty" env:"DATABASE_CONN_MAX_LIFETIME"`

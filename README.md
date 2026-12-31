@@ -236,25 +236,19 @@ app.Use(Logger())
 ```go
 import "github.com/lazygophers/lrpc/middleware/storage/db"
 
-// 初始化数据库
-dbClient, err := db.NewClient(&db.Config{
-    Driver: "mysql",
-    DSN:    "user:pass@tcp(localhost:3306)/dbname",
-})
-
-// 注入到 context
-app.Use(db.Middleware(dbClient))
-
-// 在处理器中使用
-func handler(ctx *lrpc.Ctx) error {
-    db := db.GetDB(ctx)
-
-    var users []User
-    db.Find(&users)
-
-    return ctx.SendJson(users)
+func openDB(dir string) (*db.Client, error) {
+    return db.New(&db.Config{
+        Type:               db.Sqlite,
+        Address:            dir,
+        Name:               "app",
+        PrepareStmtMaxSize: 256,
+    })
 }
 ```
+
+默认开启 GORM 预编译语句缓存。动态 SQL 种类较多时，可用 `prepare_stmt_max_size` 限制缓存的语句条数。未设置或设为非正数时沿用 GORM 默认值。
+
+在 YAML 或 JSON 中将 `prepare_stmt` 设为 `false` 可关闭缓存，此时容量设置无效。在 Go 中可用 `prepare := false` 和 `cfg.PrepareStmt = &prepare` 显式关闭。Mock 模式仍然禁用缓存。
 
 ### 缓存 (Redis/Memory)
 
