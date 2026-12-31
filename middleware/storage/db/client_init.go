@@ -139,15 +139,14 @@ func New(c *Config, tables ...interface{}) (*Client, error) {
 		return nil, fmt.Errorf("unknown database type: %s", c.Type)
 	}
 
-	var err error
-	p.db, err = gorm.Open(d, &gorm.Config{
+	gormConfig := &gorm.Config{
 		SkipDefaultTransaction: true,
 		NamingStrategy: &schema.NamingStrategy{
 			SingularTable: true,
 		},
 		FullSaveAssociations: true,
 
-		PrepareStmt: true,
+		PrepareStmt: c.PrepareStmt == nil || *c.PrepareStmt,
 
 		DisableForeignKeyConstraintWhenMigrating: true,
 		IgnoreRelationshipsWhenMigrating:         true,
@@ -162,7 +161,13 @@ func New(c *Config, tables ...interface{}) (*Client, error) {
 		// Disable GORM's built-in logger to avoid duplicate SQL logging
 		// Our custom logger (GetDefaultLogger()) is used in Scoop methods instead
 		Logger: gormLog.Discard,
-	})
+	}
+	if gormConfig.PrepareStmt && c.PrepareStmtMaxSize > 0 {
+		gormConfig.PrepareStmtMaxSize = c.PrepareStmtMaxSize
+	}
+
+	var err error
+	p.db, err = gorm.Open(d, gormConfig)
 	if err != nil {
 		log.Errorf("err:%v", err)
 		return nil, err
